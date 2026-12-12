@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Math Battle — дуэль на координатной плоскости</title>
+  <meta name="description" content="Браузерная дуэль математических персонажей на координатной плоскости.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f4f1e8' stroke='%230e8f9e' stroke-width='2'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='18' text-anchor='middle' fill='%230e8f9e'%3E%E2%88%9A%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+
+    <!-- ======================= ГЛАВНЫЙ ЭКРАН ======================= -->
+    <section class="page page-home is-active" data-page="home">
+      <header class="topbar">
+        <a class="brand" href="#home" aria-label="На главную">
+          <span class="brand-mark">√</span>
+          <span class="brand-text">Math Battle</span>
+        </a>
+        <span class="topbar-note">прототип · v0.1</span>
+      </header>
+
+      <div class="hero">
+        <div class="deco deco--a" aria-hidden="true">√2</div>
+        <div class="deco deco--b" aria-hidden="true">π</div>
+        <div class="deco deco--c" aria-hidden="true">Fₙ</div>
+        <div class="deco deco--d" aria-hidden="true">∫</div>
+        <div class="deco deco--e" aria-hidden="true">∞</div>
+
+        <p class="eyebrow">Арена на координатной плоскости</p>
+        <h1 class="hero-title">
+          <span class="hero-title-line">MATH</span>
+          <span class="hero-title-line hero-title-outline">BATTLE</span>
+        </h1>
+        <p class="hero-lead">
+          Выбери одного из девяти бойцов, займи позицию на числовой плоскости
+          и докажи, что твоя математика сильнее.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" data-action="play">
+            Играть <span class="btn-arrow">→</span>
+          </button>
+          <button class="btn btn-online btn-lg" data-action="online">
+            По сети <span class="online-dot" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="hero-hint">Стрелки — движение · Пробел — способность</p>
+      </div>
+
+      <div class="hero-steps" aria-label="Как играть">
+        <span><b>01</b> выбери бойца</span>
+        <span><b>02</b> двигайся по плоскости</span>
+        <span><b>03</b> побеждай в дуэли</span>
+      </div>
+    </section>
+
+    <!-- ======================= ВЫБОР БОЙЦА ======================= -->
+    <section class="page page-select" data-page="select" hidden>
+      <header class="topbar">
+        <a class="brand" href="#home" aria-label="На главную">
+          <span class="brand-mark">√</span>
+          <span class="brand-text">Math Battle</span>
+        </a>
+        <a class="topbar-link" href="#home">← На главную</a>
+      </header>
+
+      <div class="shell">
+        <div class="page-head">
+          <p class="eyebrow">Шаг 1 · Боец</p>
+          <h2 class="page-title">Выбор бойца</h2>
+          <p class="page-sub">Девять бойцов из алгебры, геометрии и теории вероятностей. Соперника выберет арена.</p>
+        </div>
+
+        <div class="char-grid" id="charGrid"></div>
+
+        <div class="select-footer">
+          <p class="selected-line">Ваш боец: <b id="selectedName">Корень</b> <span id="selectedSymbol" class="selected-symbol">√2</span></p>
+          <button class="btn btn-primary" id="startBattleBtn">Начать битву <span class="btn-arrow">→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= ИГРА ПО СЕТИ ======================= -->
+    <section class="page page-online" data-page="online" hidden>
+      <header class="topbar">
+        <a class="brand" href="#home" aria-label="На главную">
+          <span class="brand-mark">√</span>
+          <span class="brand-text">Math Battle</span>
+        </a>
+        <a class="topbar-link" href="#home">← На главную</a>
+      </header>
+
+      <div class="shell online-shell">
+        <div class="page-head">
+          <p class="eyebrow">Шаг 1 · Соперник</p>
+          <h2 class="page-title">Игра по сети</h2>
+          <p class="page-sub">Создай комнату и отправь другу код или ссылку. Бой считает хост — гостю нужен только браузер.</p>
+        </div>
+
+        <div class="online-setup" id="onlineSetup">
+          <div class="online-panel">
+            <h3>Создать комнату</h3>
+            <p>Ты будешь хостом. Пригласи друга по коду и выберите бойцов.</p>
+            <button class="btn btn-primary" id="createRoomBtn" type="button">Создать комнату</button>
+          </div>
+          <div class="online-panel">
+            <h3>Войти по коду</h3>
+            <p>Код из пяти символов, который прислал хост.</p>
+            <form class="join-form" id="joinRoomForm">
+              <label class="room-input-label" for="roomCodeInput">Код комнаты</label>
+              <input class="room-input" id="roomCodeInput" type="text" maxlength="5" autocomplete="off" spellcheck="false" placeholder="ABCDE">
+              <button class="btn" type="submit">Войти</button>
+            </form>
+          </div>
+          <p class="online-note" id="onlineModeNote"></p>
+          <p class="online-error" id="onlineError" hidden></p>
+        </div>
+
+        <div class="online-lobby" id="onlineLobby" hidden>
+          <div class="room-bar">
+            <div class="room-code">
+              <span class="room-code-label">Комната</span>
+              <strong id="roomCodeLabel">-----</strong>
+              <span class="room-mode" id="roomModeLabel">локально</span>
+            </div>
+            <div class="room-bar-actions">
+              <button class="btn btn-ghost btn-small" id="copyInviteBtn" type="button">Скопировать ссылку</button>
+              <button class="ghost-btn" id="leaveRoomBtn" type="button">Выйти</button>
+            </div>
+          </div>
+
+          <div class="lobby-versus">
+            <div class="lobby-player">
+              <span class="lobby-slot">вы</span>
+              <span class="lobby-avatar" id="lobbySelfAvatar">?</span>
+              <div class="lobby-player-copy">
+                <b id="lobbySelfName">Вы</b>
+                <span id="lobbySelfRole">хост</span>
+              </div>
+            </div>
+            <span class="lobby-vs">vs</span>
+            <div class="lobby-player lobby-player--guest">
+              <span class="lobby-slot">соперник</span>
+              <span class="lobby-avatar" id="lobbyRivalAvatar">…</span>
+              <div class="lobby-player-copy">
+                <b id="lobbyRivalName">Ожидание</b>
+                <span id="lobbyRivalRole">подключение</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lobby-pick">
+            <div class="lobby-pick-head">
+              <h3>Твой боец</h3>
+              <span id="lobbyPickStatus">Выбери бойца</span>
+            </div>
+            <div class="online-char-grid" id="onlineCharGrid"></div>
+          </div>
+
+          <div class="lobby-footer">
+            <p class="lobby-hint" id="lobbyHint">Ждём второго игрока…</p>
+            <button class="btn btn-primary" id="onlineStartBtn" type="button" disabled>Начать битву</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= ИГРА ======================= -->
+    <section class="page page-game" data-page="game" hidden>
+      <div class="game-shell">
+        <header class="battlebar">
+          <button class="ghost-btn" id="gameBack">← Назад</button>
+          <span class="battlebar-title">Матч <span>·</span> 1 × 1</span>
+          <button class="ghost-btn" id="soundBtn">Звук: вкл</button>
+        </header>
+
+        <div class="hud">
+          <div class="duelist duelist--player" id="playerCard">
+            <span class="duelist-badge" id="playerBadge">√2</span>
+            <div class="duelist-main">
+              <div class="duelist-top">
+                <span class="duelist-name" id="playerName">Корень</span>
+                <span class="duelist-tag">вы</span>
+              </div>
+              <div class="hp-track"><span class="hp-fill" id="playerHp"></span></div>
+              <div class="hp-text"><span id="playerHpText">100 / 100</span></div>
+            </div>
+          </div>
+
+          <div class="match-clock">
+            <span class="match-clock-label">матч</span>
+            <span class="match-clock-value" id="matchTimer">60</span>
+          </div>
+
+          <div class="duelist duelist--enemy" id="enemyCard">
+            <span class="duelist-badge" id="enemyBadge">π</span>
+            <div class="duelist-main">
+              <div class="duelist-top">
+                <span class="duelist-name" id="enemyName">Пи</span>
+                <span class="duelist-tag">соперник</span>
+              </div>
+              <div class="hp-track"><span class="hp-fill" id="enemyHp"></span></div>
+              <div class="hp-text"><span id="enemyHpText">95 / 95</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arena-wrap" id="arenaWrap">
+          <canvas id="arena" aria-label="Поле боя — координатная плоскость"></canvas>
+          <div class="countdown" id="countdown" hidden>3</div>
+
+          <div class="end-overlay" id="endOverlay" hidden>
+            <div class="end-card">
+              <p class="end-kicker" id="endKicker">матч завершён</p>
+              <h3 class="end-title" id="endTitle">Победа</h3>
+              <p class="end-sub" id="endSub"></p>
+              <div class="end-actions">
+                <button class="btn btn-primary" id="rematchBtn">Реванш</button>
+                <button class="btn btn-ghost" id="changeBtn">Сменить бойца</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="ability" id="abilityBtn" aria-label="Применить способность">
+            <span class="ability-key">Space</span>
+            <span class="ability-copy">
+              <b id="abilityName">Рывок</b>
+              <span id="abilityDesc">Мгновенный рывок вперёд</span>
+            </span>
+            <span class="ability-cd" id="abilityCd" hidden>3.2</span>
+            <span class="ability-progress" aria-hidden="true"></span>
+          </button>
+          <p class="ctrl-hint">
+            <span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">→</span>
+            движение
+            <span class="hint-dot">·</span>
+            <span class="kbd kbd--wide">Space</span> способность
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/characters.js"></script>
+  <script src="js/battle.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/net.js"></script>
+  <script src="js/online.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
